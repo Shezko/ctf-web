@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ciberseguridad | Hack. Learn. Evolve.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-primary: #0a0e0a;
+      --bg-secondary: #0d130d;
+      --bg-card: #111811;
+      --bg-card-hover: #141f14;
+      --green-primary: #9fef00;
+      --green-dim: #4a7c00;
+      --green-glow: rgba(159, 239, 0, 0.15);
+      --green-subtle: rgba(159, 239, 0, 0.07);
+      --text-primary: #e8f5e8;
+      --text-secondary: #8aab8a;
+      --text-muted: #4a6a4a;
+      --border-color: rgba(159, 239, 0, 0.12);
+      --border-active: rgba(159, 239, 0, 0.4);
+      --red-accent: #ff4757;
+      --cyan-accent: #00d4ff;
+    }
+
+    *, *::before, *::after {
+      margin: 0; padding: 0; box-sizing: border-box;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ─── Scanline overlay ─────────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.03) 2px,
+        rgba(0,0,0,0.03) 4px
+      );
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ─── Cursor ───────────────────────────────── */
+    body { cursor: crosshair; }
+
+    /* ─── NAV ──────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 3rem;
+      height: 64px;
+      background: rgba(10, 14, 10, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 36px; height: 36px;
+      position: relative;
+    }
+
+    .logo-icon svg {
+      width: 100%; height: 100%;
+    }
+
+    .logo-text {
+      font-family: 'Orbitron', monospace;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--green-primary);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: color 0.2s;
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0; right: 0;
+      height: 1px;
+      background: var(--green-primary);
+      transform: scaleX(0);
+      transition: transform 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--green-primary); }
+    .nav-links a:hover::after { transform: scaleX(1); }
+
+    .nav-cta {
+      background: transparent;
+      border: 1px solid var(--green-primary);
+      color: var(--green-primary) !important;
+      padding: 6px 20px;
+      border-radius: 2px;
+      font-family: 'Orbitron', monospace !important;
+      font-size: 0.75rem !important;
+      transition: background 0.2s, box-shadow 0.2s !important;
+    }
+
+    .nav-cta:hover {
+      background: var(--green-glow) !important;
+      box-shadow: 0 0 20px rgba(159, 239, 0, 0.3) !important;
+    }
+
+    /* ─── HERO ─────────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 100px 2rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Animated grid background */
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(159, 239, 0, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(159, 239, 0, 0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: gridScroll 20s linear infinite;
+    }
+
+    @keyframes gridScroll {
+      from { transform: translate(0, 0); }
+      to   { transform: translate(60px, 60px); }
+    }
+
+    /* Radial glow center */
+    .hero::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 800px; height: 800px;
+      background: radial-gradient(circle, rgba(159,239,0,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      max-width: 860px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border-active);
+      padding: 6px 16px;
+      border-radius: 2px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--green-primary);
+      letter-spacing: 2px;
+      margin-bottom: 2rem;
+      background: var(--green-subtle);
+      animation: fadeDown 0.8s ease both;
+    }
+
+    .badge-dot {
+      width: 6px; height: 6px;
+      background: var(--green-primary);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(159,239,0,0.4); }
+      50% { opacity: 0.8; box-shadow: 0 0 0 6px rgba(159,239,0,0); }
+    }
+
+    .hero-title {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(2.5rem, 7vw, 5.5rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -1px;
+      margin-bottom: 1.5rem;
+      animation: fadeDown 0.8s 0.1s ease both;
+    }
+
+    .hero-title .accent {
+      color: var(--green-primary);
+      text-shadow: 0 0 40px rgba(159,239,0,0.5);
+    }
+
+    .hero-title .dim {
+      color: var(--text-secondary);
+    }
+
+    .hero-subtitle {
+      font-size: 1.2rem;
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin: 0 auto 2.5rem;
+      font-weight: 400;
+      line-height: 1.8;
+      animation: fadeDown 0.8s 0.2s ease both;
+    }
+
+    .hero-terminal {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--green-primary);
+      background: rgba(0,0,0,0.5);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 1rem 1.5rem;
+      margin: 0 auto 2.5rem;
+      max-width: 500px;
+      text-align: left;
+      animation: fadeDown 0.8s 0.3s ease both;
+    }
+
+    .terminal-line {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .terminal-line:last-child { margin-bottom: 0; }
+    .t-prompt { color: var(--green-dim); }
+    .t-cmd { color: var(--text-primary); }
+    .t-out { color: var(--text-secondary); padding-left: 16px; }
+    .t-cursor {
+      display: inline-block;
+      width: 8px; height: 14px;
+      background: var(--green-primary);
+      animation: blink 1s infinite;
+      vertical-align: text-bottom;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeDown 0.8s 0.4s ease both;
+    }
+
+    .btn-primary {
+      background: var(--green-primary);
+      color: #000;
+      border: none;
+      padding: 14px 36px;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: box-shadow 0.3s, transform 0.2s;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 0 30px rgba(159,239,0,0.5), 0 0 60px rgba(159,239,0,0.2);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      padding: 14px 36px;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: border-color 0.3s, color 0.3s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--green-primary);
+      color: var(--green-primary);
+    }
+
+    /* Stats strip */
+    .stats-strip {
+      display: flex;
+      gap: 3rem;
+      justify-content: center;
+      margin-top: 4rem;
+      flex-wrap: wrap;
+      animation: fadeUp 0.8s 0.6s ease both;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-family: 'Orbitron', monospace;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--green-primary);
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── SECTION SHARED ───────────────────────── */
+    section {
+      padding: 6rem 2rem;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 4rem;
+    }
+
+    .section-tag {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--green-primary);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .section-title span { color: var(--green-primary); }
+
+    .section-desc {
+      color: var(--text-secondary);
+      font-size: 1rem;
+      max-width: 560px;
+      margin: 1rem auto 0;
+    }
+
+    /* ─── ABOUT / INFO SECTION ─────────────────── */
+    .about-section {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .about-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, background 0.3s;
+    }
+
+    .about-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--green-primary), transparent);
+      transform: scaleX(0);
+      transition: transform 0.4s;
+    }
+
+    .about-card:hover {
+      border-color: var(--border-active);
+      background: var(--bg-card-hover);
+    }
+
+    .about-card:hover::before { transform: scaleX(1); }
+
+    .card-icon {
+      width: 48px; height: 48px;
+      border: 1px solid var(--border-active);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.2rem;
+      font-size: 1.4rem;
+      background: var(--green-subtle);
+    }
+
+    .card-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.75rem;
+      letter-spacing: 1px;
+    }
+
+    .card-body {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+
+    /* ─── THREAT CATEGORIES ────────────────────── */
+    .threats-section { background: var(--bg-primary); }
+
+    .threats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .threat-item {
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 1.5rem;
+      text-align: center;
+      background: var(--bg-card);
+      transition: all 0.3s;
+      cursor: default;
+    }
+
+    .threat-item:hover {
+      border-color: var(--green-primary);
+      background: var(--green-subtle);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.3), 0 0 20px rgba(159,239,0,0.1);
+    }
+
+    .threat-icon { font-size: 2rem; display: block; margin-bottom: 0.75rem; }
+    .threat-name {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 1px;
+      color: var(--text-secondary);
+    }
+
+    /* ─── ALERT / CTA BANNER ───────────────────── */
+    .alert-section {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .alert-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .alert-text {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.9rem;
+      color: var(--green-primary);
+      line-height: 1.8;
+    }
+
+    .alert-text .dim { color: var(--text-secondary); }
+
+    /* ─── CONCEPTS / RESOURCES ─────────────────── */
+    .concepts-section { background: var(--bg-primary); }
+
+    .concepts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .concept-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 0;
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+
+    .concept-card:hover { border-color: var(--border-active); }
+
+    .concept-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .concept-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--green-primary);
+      letter-spacing: 2px;
+    }
+
+    .difficulty {
+      font-size: 0.7rem;
+      padding: 3px 10px;
+      border-radius: 2px;
+      font-family: 'Share Tech Mono', monospace;
+      letter-spacing: 1px;
+    }
+
+    .diff-easy { background: rgba(0,212,127,0.15); color: #00d47f; border: 1px solid rgba(0,212,127,0.3); }
+    .diff-medium { background: rgba(255,165,0,0.15); color: #ffa500; border: 1px solid rgba(255,165,0,0.3); }
+    .diff-hard { background: rgba(255,71,87,0.15); color: var(--red-accent); border: 1px solid rgba(255,71,87,0.3); }
+
+    .concept-body { padding: 1.5rem; }
+
+    .concept-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.75rem;
+    }
+
+    .concept-desc {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      line-height: 1.7;
+      margin-bottom: 1rem;
+    }
+
+    .concept-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem;
+      padding: 3px 8px;
+      border: 1px solid var(--border-color);
+      border-radius: 2px;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+    }
+
+    /* ─── FOOTER ───────────────────────────────── */
+    footer {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border-color);
+      padding: 3rem 2rem;
+    }
+
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-logo {
+      font-family: 'Orbitron', monospace;
+      font-weight: 700;
+      color: var(--green-primary);
+      font-size: 0.9rem;
+      letter-spacing: 2px;
+    }
+
+    .footer-copy {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.5rem;
+      list-style: none;
+    }
+
+    .footer-links a {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--green-primary); }
+
+    /* ─── Utility ──────────────────────────────── */
+    .container { max-width: 1100px; margin: 0 auto; }
+    
+    /* Animated typing effect */
+    @keyframes typing {
+      from { width: 0; }
+      to   { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── NAV ─────────────────────────────────────── -->
+<nav>
+  <a class="nav-logo" href="#">
+    <div class="logo-icon">
+      <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="18,2 34,10 34,26 18,34 2,26 2,10" stroke="#9fef00" stroke-width="1.5" fill="none"/>
+        <polygon points="18,8 28,13 28,23 18,28 8,23 8,13" stroke="#9fef00" stroke-width="1" fill="rgba(159,239,0,0.08)"/>
+        <circle cx="18" cy="18" r="3" fill="#9fef00"/>
+      </svg>
+    </div>
+    <span class="logo-text">Ciberseguridad</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#about">Conceptos</a></li>
+    <li><a href="#threats">Amenazas</a></li>
+    <li><a href="#recursos">Recursos</a></li>
+    <li><a href="#" class="nav-cta">Iniciar</a></li>
+  </ul>
+</nav>
+
+<!-- ─── HERO ─────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      PLATAFORMA ACTIVA · ENTORNO EN VIVO
+    </div>
+
+    <h1 class="hero-title">
+      <span class="dim">Hack.</span><br>
+      <span class="accent">Learn.</span><br>
+      <span class="dim">Evolve.</span>
+    </h1>
+
+    <p class="hero-subtitle">
+      Domina el arte de la ciberseguridad ofensiva y defensiva a través de
+      entornos reales, retos técnicos y escenarios diseñados por expertos.
+    </p>
+
+    <div class="hero-terminal">
+      <div class="terminal-line">
+        <span class="t-prompt">root@cibersec:~$</span>
+        <span class="t-cmd">nmap -sV -p 80,443 192.168.1.0/24</span>
+      </div>
+      <div class="terminal-line">
+        <span class="t-out">Scanning... Host discovered at 192.168.1.50</span>
+      </div>
+      <div class="terminal-line">
+        <span class="t-out">80/tcp  open  http  Apache 2.4</span>
+      </div>
+      <div class="terminal-line">
+        <span class="t-prompt">root@cibersec:~$</span>
+        <span class="t-cursor"></span>
+      </div>
+    </div>
+
+    <div class="hero-actions">
+      <a href="#" class="btn-primary">Comenzar Ahora</a>
+      <a href="#about" class="btn-secondary">Explorar</a>
+    </div>
+
+    <div class="stats-strip">
+      <div class="stat">
+        <span class="stat-number">3,400+</span>
+        <span class="stat-label">Usuarios Activos</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">120+</span>
+        <span class="stat-label">Máquinas</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">85+</span>
+        <span class="stat-label">Retos CTF</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">24/7</span>
+        <span class="stat-label">Disponibilidad</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── ABOUT / INFO ──────────────────────────────── -->
+<section class="about-section" id="about">
+  <div class="section-header">
+    <span class="section-tag">// ¿Qué es la ciberseguridad?</span>
+    <h2 class="section-title">Proteger. Atacar. <span>Defender.</span></h2>
+    <p class="section-desc">
+      La ciberseguridad es la práctica de proteger sistemas, redes y programas
+      de ataques digitales. Comprende tanto la defensa como el hacking ético.
+    </p>
+  </div>
+
+  <div class="about-grid">
+    <div class="about-card">
+      <div class="card-icon">🔴</div>
+      <div class="card-title">Red Team</div>
+      <div class="card-body">
+        Los equipos rojos simulan ataques reales contra una organización para
+        identificar vulnerabilidades antes de que los actores maliciosos lo hagan.
+        Utilizan técnicas de penetración avanzadas, ingeniería social y exploits.
+      </div>
+    </div>
+    <div class="about-card">
+      <div class="card-icon">🔵</div>
+      <div class="card-title">Blue Team</div>
+      <div class="card-body">
+        Los equipos azules defienden activamente la infraestructura monitoreando
+        redes, respondiendo incidentes y fortaleciendo controles de seguridad
+        mediante SIEM, EDR y análisis forense digital.
+      </div>
+    </div>
+    <div class="about-card">
+      <div class="card-icon">🟣</div>
+      <div class="card-title">Purple Team</div>
+      <div class="card-body">
+        La colaboración entre Red y Blue Team crea el enfoque Purple, donde el
+        conocimiento ofensivo alimenta directamente las mejoras defensivas para
+        una postura de seguridad más robusta.
+      </div>
+    </div>
+    <div class="about-card">
+      <div class="card-icon">🕵️</div>
+      <div class="card-title">OSINT</div>
+      <div class="card-body">
+        La inteligencia de fuentes abiertas permite recopilar información crítica
+        sobre objetivos usando únicamente recursos públicos como redes sociales,
+        DNS, certificados y metadatos de documentos.
+      </div>
+    </div>
+    <div class="about-card">
+      <div class="card-icon">🔐</div>
+      <div class="card-title">Criptografía</div>
+      <div class="card-body">
+        El pilar matemático de la seguridad digital. Desde cifrado simétrico y
+        asimétrico hasta hashing y firmas digitales, la criptografía protege
+        la confidencialidad e integridad de la información.
+      </div>
+    </div>
+    <div class="about-card">
+      <div class="card-icon">🌐</div>
+      <div class="card-title">Seguridad Web</div>
+      <div class="card-body">
+        Las aplicaciones web son el vector de ataque más común. SQLi, XSS, CSRF,
+        SSRF, LFI/RFI y vulnerabilidades de autenticación representan amenazas
+        críticas en el OWASP Top 10.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── THREATS ────────────────────────────────────── -->
+<section class="threats-section" id="threats">
+  <div class="section-header">
+    <span class="section-tag">// Vectores de Ataque</span>
+    <h2 class="section-title">Conoce las <span>Amenazas</span></h2>
+    <p class="section-desc">
+      El panorama de amenazas evoluciona constantemente. Comprender los vectores
+      de ataque es el primer paso para defenderse contra ellos.
+    </p>
+  </div>
+
+  <div class="threats-grid container">
+    <div class="threat-item">
+      <span class="threat-icon">💉</span>
+      <div class="threat-name">SQL INJECTION</div>
+    </div>
+    <div class="threat-item">
+      <span class="threat-icon">📡</span>
+      <div class="threat-name">MAN-IN-THE-MIDDLE</div>
+    </div>
+    <div class="threat-item">
+      <span class="threat-icon">🎣</span>
+      <div class="threat-name">PHISHING</div>
+    </div>
+    <div class="threat-item">
+      <span class="threat-icon">🔓</span>
+      <div class="threat-name">BRUTE FORCE</div>
+    </div>
+    <div class="threat-item">
+      <span class="threat-icon">🦠</span>
+      <div class="threat-name">MALWARE</div>
+    </div>
+    <div class="threat-item">
+      <span class="threat-icon">🔁</span>
+      <div class="threat-name">DDoS</div>
+    </div>
+    <div class="threat-item">
+      <span class="threat-icon">📂</span>
+      <div class="threat-name">PATH TRAVERSAL</div>
+    </div>
+    <div class="threat-item">
+      <span class="threat-icon">🧩</span>
+      <div class="threat-name">BUFFER OVERFLOW</div>
+    </div>
+    <div class="threat-item">
+      <span class="threat-icon">🪝</span>
+      <div class="threat-name">XSS</div>
+    </div>
+    <div class="threat-item">
+      <span class="threat-icon">⛓️</span>
+      <div class="threat-name">PRIVILEGE ESC.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── ALERT BANNER ─────────────────────────────── -->
+<section class="alert-section" style="padding: 3rem 2rem;">
+  <div class="alert-inner">
+    <div class="alert-text">
+      <div>[ INFO ] <span class="dim">Esta plataforma opera en un entorno controlado.</span></div>
+      <div>[ WARN ] <span class="dim">Todas las actividades están registradas y monitoreadas.</span></div>
+      <div>[ SYS  ] <span class="dim">El uso malintencionado fuera del entorno está prohibido.</span></div>
+    </div>
+    <a href="#" class="btn-primary" style="flex-shrink:0;">Aceptar &amp; Continuar</a>
+  </div>
+</section>
+
+<!-- ─── RECURSOS / CONCEPTS ───────────────────────── -->
+<section class="concepts-section" id="recursos">
+  <div class="section-header">
+    <span class="section-tag">// Áreas de Conocimiento</span>
+    <h2 class="section-title">Rutas de <span>Aprendizaje</span></h2>
+    <p class="section-desc">
+      Desde pentesting web hasta análisis forense, cubre las disciplinas más
+      demandadas en el mundo de la ciberseguridad profesional.
+    </p>
+  </div>
+
+  <div class="concepts-grid container">
+    <div class="concept-card">
+      <div class="concept-header">
+        <span class="concept-label">// MÓDULO 01</span>
+        <span class="difficulty diff-easy">BÁSICO</span>
+      </div>
+      <div class="concept-body">
+        <div class="concept-title">Reconocimiento de Redes</div>
+        <p class="concept-desc">
+          Aprende a escanear redes, identificar hosts activos, puertos abiertos
+          y servicios en ejecución usando Nmap, Netcat y herramientas OSINT.
+        </p>
+        <div class="concept-tags">
+          <span class="tag">NMAP</span>
+          <span class="tag">NETCAT</span>
+          <span class="tag">WHOIS</span>
+          <span class="tag">DNS ENUM</span>
+        </div>
+      </div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-header">
+        <span class="concept-label">// MÓDULO 02</span>
+        <span class="difficulty diff-medium">INTERMEDIO</span>
+      </div>
+      <div class="concept-body">
+        <div class="concept-title">Enumeración Web</div>
+        <p class="concept-desc">
+          Descubre directorios ocultos, archivos sensibles y endpoints no
+          documentados usando Gobuster, Dirb, Feroxbuster y Burp Suite.
+        </p>
+        <div class="concept-tags">
+          <span class="tag">GOBUSTER</span>
+          <span class="tag">BURP SUITE</span>
+          <span class="tag">FFUF</span>
+          <span class="tag">DIRB</span>
+        </div>
+      </div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-header">
+        <span class="concept-label">// MÓDULO 03</span>
+        <span class="difficulty diff-hard">AVANZADO</span>
+      </div>
+      <div class="concept-body">
+        <div class="concept-title">Explotación y Post-Explotación</div>
+        <p class="concept-desc">
+          Aprende a explotar vulnerabilidades, escalar privilegios y mantener
+          persistencia en sistemas comprometidos con Metasploit y técnicas manuales.
+        </p>
+        <div class="concept-tags">
+          <span class="tag">METASPLOIT</span>
+          <span class="tag">PRIVESC</span>
+          <span class="tag">SHELLS</span>
+          <span class="tag">PIVOTING</span>
+        </div>
+      </div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-header">
+        <span class="concept-label">// MÓDULO 04</span>
+        <span class="difficulty diff-medium">INTERMEDIO</span>
+      </div>
+      <div class="concept-body">
+        <div class="concept-title">Análisis Forense Digital</div>
+        <p class="concept-desc">
+          Investiga incidentes de seguridad, recupera evidencia digital y analiza
+          memoria, disco y tráfico de red para reconstruir eventos maliciosos.
+        </p>
+        <div class="concept-tags">
+          <span class="tag">VOLATILITY</span>
+          <span class="tag">AUTOPSY</span>
+          <span class="tag">WIRESHARK</span>
+          <span class="tag">LOGS</span>
+        </div>
+      </div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-header">
+        <span class="concept-label">// MÓDULO 05</span>
+        <span class="difficulty diff-easy">BÁSICO</span>
+      </div>
+      <div class="concept-body">
+        <div class="concept-title">Criptografía Aplicada</div>
+        <p class="concept-desc">
+          Comprende y rompe implementaciones débiles de cifrado, hashes sin sal,
+          codificaciones Base64 y esquemas criptográficos mal configurados.
+        </p>
+        <div class="concept-tags">
+          <span class="tag">AES</span>
+          <span class="tag">RSA</span>
+          <span class="tag">HASH CRACK</span>
+          <span class="tag">BASE64</span>
+        </div>
+      </div>
+    </div>
+    <div class="concept-card">
+      <div class="concept-header">
+        <span class="concept-label">// MÓDULO 06</span>
+        <span class="difficulty diff-hard">AVANZADO</span>
+      </div>
+      <div class="concept-body">
+        <div class="concept-title">Ingeniería Inversa</div>
+        <p class="concept-desc">
+          Descompila binarios, analiza malware y comprende el comportamiento de
+          programas a nivel de ensamblador usando Ghidra, IDA Pro y GDB.
+        </p>
+        <div class="concept-tags">
+          <span class="tag">GHIDRA</span>
+          <span class="tag">GDB</span>
+          <span class="tag">ASM</span>
+          <span class="tag">RADARE2</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ────────────────────────────────────── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">CIBERSEGURIDAD</div>
+    <ul class="footer-links">
+      <li><a href="#">Privacidad</a></li>
+      <li><a href="#">Términos</a></li>
+      <li><a href="#">Contacto</a></li>
+    </ul>
+    <div class="footer-copy">© 2024 Ciberseguridad Platform · Entorno Educativo Controlado</div>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Index of /files</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0e0a;
+      --green: #9fef00;
+      --green-dim: #4a7c00;
+      --text: #c8e6c8;
+      --muted: #5a7a5a;
+      --border: rgba(159,239,0,0.15);
+      --card-bg: #0d140d;
+      --red: #ff4757;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 14px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      cursor: crosshair;
+    }
+
+    /* Scanline */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg, transparent, transparent 2px,
+        rgba(0,0,0,0.04) 2px, rgba(0,0,0,0.04) 4px
+      );
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* Header bar */
+    .topbar {
+      background: rgba(0,0,0,0.6);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .topbar-left { display: flex; gap: 16px; }
+    .topbar-status { color: var(--red); }
+    .topbar-server { color: var(--muted); }
+
+    /* Main layout */
+    main {
+      flex: 1;
+      padding: 40px 32px;
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Directory listing header */
+    .dir-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+
+    .dir-title {
+      color: var(--green);
+      font-size: 1.1rem;
+      margin-bottom: 4px;
+    }
+
+    .dir-meta {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    /* Warning banner */
+    .warning-banner {
+      border: 1px solid rgba(255,71,87,0.3);
+      background: rgba(255,71,87,0.07);
+      border-radius: 3px;
+      padding: 12px 16px;
+      margin-bottom: 28px;
+      color: var(--red);
+      font-size: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .warning-icon { flex-shrink: 0; margin-top: 1px; }
+
+    /* File table */
+    .file-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 32px;
+    }
+
+    .file-table thead tr {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .file-table th {
+      text-align: left;
+      padding: 8px 12px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .file-table tbody tr {
+      border-bottom: 1px solid rgba(159,239,0,0.05);
+      transition: background 0.15s;
+    }
+
+    .file-table tbody tr:hover {
+      background: rgba(159,239,0,0.04);
+    }
+
+    .file-table td {
+      padding: 12px 12px;
+      font-size: 13px;
+    }
+
+    .file-icon { margin-right: 8px; }
+
+    .file-name {
+      color: var(--green);
+    }
+
+    .file-perms { color: #4a7c00; font-size: 12px; }
+    .file-date { color: var(--muted); font-size: 12px; }
+    .file-size { color: var(--text); }
+
+    /* Download card */
+    .download-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 28px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .download-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--green), transparent);
+    }
+
+    .download-card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .zip-icon {
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .zip-info { flex: 1; }
+
+    .zip-name {
+      color: var(--green);
+      font-size: 1rem;
+      margin-bottom: 3px;
+    }
+
+    .zip-meta {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .zip-badge {
+      background: rgba(159,239,0,0.1);
+      border: 1px solid rgba(159,239,0,0.25);
+      color: var(--green);
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 2px;
+      letter-spacing: 1px;
+    }
+
+    /* Hint box */
+    .hint-box {
+      background: rgba(0,0,0,0.3);
+      border-left: 3px solid var(--green-dim);
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      border-radius: 0 3px 3px 0;
+    }
+
+    .hint-label {
+      color: var(--green-dim);
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .hint-text {
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .hint-text .highlight {
+      color: var(--green);
+      font-style: italic;
+    }
+
+    /* Download button */
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--green);
+      color: #000;
+      border: none;
+      padding: 12px 28px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      border-radius: 2px;
+      text-decoration: none;
+      transition: box-shadow 0.3s, transform 0.2s;
+    }
+
+    .download-btn:hover {
+      box-shadow: 0 0 25px rgba(159,239,0,0.4);
+      transform: translateY(-1px);
+    }
+
+    .download-btn:active { transform: translateY(0); }
+
+    .btn-icon { font-size: 1rem; }
+
+    /* Hash section */
+    .hash-section {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .hash-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 11px;
+    }
+
+    .hash-label { color: var(--muted); min-width: 80px; }
+    .hash-value { color: var(--green-dim); word-break: break-all; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 14px 32px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Animated cursor on title */
+    .cursor-blink {
+      animation: blink 1s infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Top status bar -->
+<div class="topbar">
+  <div class="topbar-left">
+    <span>Apache/2.4.57 (Debian)</span>
+    <span class="topbar-status">● DIRECTORY LISTING ENABLED</span>
+  </div>
+  <span class="topbar-server">192.168.1.50:80</span>
+</div>
+
+<main>
+
+  <!-- Directory header -->
+  <div class="dir-header">
+    <div class="dir-title">Index of /files<span class="cursor-blink">_</span></div>
+    <div class="dir-meta">
+      Last modified: 2024-11-12 03:14:07 UTC &nbsp;|&nbsp;
+      Parent: <a href="/" style="color:var(--green-dim);text-decoration:none;">../</a>
+    </div>
+  </div>
+
+  <!-- Access warning -->
+  <div class="warning-banner">
+    <span class="warning-icon">⚠</span>
+    <span>
+      ADVERTENCIA: Este directorio no debería ser accesible públicamente.
+      Si llegaste aquí, sabes lo que estás haciendo. Procede con cautela.
+    </span>
+  </div>
+
+  <!-- File listing table -->
+  <table class="file-table">
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Tamaño</th>
+        <th>Permisos</th>
+        <th>Fecha</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <span class="file-icon">📁</span>
+          <a href="/" style="color:var(--muted);text-decoration:none;">../</a>
+        </td>
+        <td>-</td>
+        <td class="file-perms">drwxr-xr-x</td>
+        <td class="file-date">-</td>
+      </tr>
+      <tr>
+        <td>
+          <span class="file-icon">🗜️</span>
+          <span class="file-name">secret_data.zip</span>
+        </td>
+        <td class="file-size">2.4 KB</td>
+        <td class="file-perms">-rw-r--r--</td>
+        <td class="file-date">2024-11-12 03:14</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Download card -->
+  <div class="download-card">
+    <div class="download-card-header">
+      <div class="zip-icon">🗜️</div>
+      <div class="zip-info">
+        <div class="zip-name">secret_data.zip</div>
+        <div class="zip-meta">Archivo ZIP protegido con contraseña · 2.4 KB</div>
+      </div>
+      <div class="zip-badge">PROTEGIDO</div>
+    </div>
+
+    <!-- Hint -->
+    <div class="hint-box">
+      <div class="hint-label">// Mensaje del sistema</div>
+      <div class="hint-text">
+        La contraseña es <span class="highlight">algo que ya encontraste antes</span>.
+        <br>Si llegaste hasta aquí, ya tienes todo lo que necesitas.
+      </div>
+    </div>
+
+    <!-- Download button -->
+    <a href="secret_data.zip" class="download-btn" download>
+      <span class="btn-icon">⬇</span>
+      DESCARGAR ARCHIVO
+    </a>
+
+    <!-- Hash verification -->
+    <div class="hash-section">
+      <div class="hash-row">
+        <span class="hash-label">SHA256:</span>
+        <span class="hash-value">e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</span>
+      </div>
+      <div class="hash-row">
+        <span class="hash-label">Tipo:</span>
+        <span class="hash-value">application/zip · AES-256 encrypted</span>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <span>Apache/2.4.57 · Directory listing · /var/www/html/files/</span>
+  <span>Ciberseguridad Platform · CTF Environment</span>
+</footer>
+
+</body>
+</html>
